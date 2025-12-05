@@ -6,13 +6,8 @@ import (
 	"sort"
 )
 
-type FreshRange struct {
-	start int
-	end   int
-}
-
-func parseInput(lines []string) ([]FreshRange, []int) {
-	var freshRanges []FreshRange
+func parseInput(lines []string) ([]lib.Range, []int) {
+	var ranges []lib.Range
 	var ids []int
 	hasEncounteredEmptyLine := false
 
@@ -23,9 +18,7 @@ func parseInput(lines []string) ([]FreshRange, []int) {
 		}
 
 		if !hasEncounteredEmptyLine {
-			var start, end int
-			fmt.Sscanf(line, "%d-%d", &start, &end)
-			freshRanges = append(freshRanges, FreshRange{start: start, end: end})
+			ranges = append(ranges, lib.ParseRange(line))
 		} else {
 			var id int
 			fmt.Sscanf(line, "%d", &id)
@@ -33,49 +26,48 @@ func parseInput(lines []string) ([]FreshRange, []int) {
 		}
 	}
 
-	return freshRanges, ids
+	return ranges, ids
 }
 
-func part1(freshRanges []FreshRange, ids []int) int {
-	var freshIds []int
-
+func part1(ranges []lib.Range, ids []int) int {
+	count := 0
 	for _, id := range ids {
-		for _, fr := range freshRanges {
-			if id >= fr.start && id <= fr.end {
-				freshIds = append(freshIds, id)
+		for _, r := range ranges {
+			if r.Contains(id) {
+				count++
 				break
 			}
 		}
 	}
-	return len(freshIds)
+	return count
 }
 
-func part2(freshRanges []FreshRange) int {
+func part2(ranges []lib.Range) int {
 	// Sort ranges by start value
-	sorted := make([]FreshRange, len(freshRanges))
-	copy(sorted, freshRanges)
+	sorted := make([]lib.Range, len(ranges))
+	copy(sorted, ranges)
 	sort.Slice(sorted, func(i, j int) bool {
-		return sorted[i].start < sorted[j].start
+		return sorted[i].Start < sorted[j].Start
 	})
 
 	// Merge overlapping ranges
-	var merged []FreshRange
-	for _, fr := range sorted {
-		if len(merged) == 0 || fr.start > merged[len(merged)-1].end+1 {
+	var merged []lib.Range
+	for _, r := range sorted {
+		if len(merged) == 0 || r.Start > merged[len(merged)-1].End+1 {
 			// No overlap, add new range
-			merged = append(merged, fr)
+			merged = append(merged, r)
 		} else {
 			// Overlapping or adjacent, extend the last range
-			if fr.end > merged[len(merged)-1].end {
-				merged[len(merged)-1].end = fr.end
+			if r.End > merged[len(merged)-1].End {
+				merged[len(merged)-1].End = r.End
 			}
 		}
 	}
 
 	// Sum up distinct IDs from merged ranges
 	count := 0
-	for _, fr := range merged {
-		count += fr.end - fr.start + 1
+	for _, r := range merged {
+		count += r.Length()
 	}
 	return count
 }
@@ -83,7 +75,7 @@ func part2(freshRanges []FreshRange) int {
 func main() {
 	input := lib.GetInputPath(lib.InputFile(), 1)
 	lines := lib.ReadLines(input)
-	freshRanges, ids := parseInput(lines)
-	fmt.Println("Part 1:", part1(freshRanges, ids))
-	fmt.Println("Part 2:", part2(freshRanges))
+	ranges, ids := parseInput(lines)
+	fmt.Println("Part 1:", part1(ranges, ids))
+	fmt.Println("Part 2:", part2(ranges))
 }

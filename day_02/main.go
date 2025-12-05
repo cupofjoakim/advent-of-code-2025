@@ -7,23 +7,12 @@ import (
 	"strings"
 )
 
-type IdRange struct {
-	start int
-	end   int
-}
-
-func new_range(line string) IdRange {
-	var start, end int
-	fmt.Sscanf(line, "%d-%d", &start, &end)
-	return IdRange{start: start, end: end}
-}
-
-func parseInput(lines []string) []IdRange {
-	var ranges []IdRange
+func parseInput(lines []string) []lib.Range {
+	var ranges []lib.Range
 	for _, line := range lines {
 		var raw_ranges = strings.Split(line, ",")
 		for _, raw_range := range raw_ranges {
-			ranges = append(ranges, new_range(raw_range))
+			ranges = append(ranges, lib.ParseRange(raw_range))
 		}
 	}
 	return ranges
@@ -100,9 +89,9 @@ func is_only_repeating_patterns(s string) bool {
 	return false
 }
 
-func find_repeating_in_range_1(current_range IdRange) []int {
+func find_repeating_in_range_1(r lib.Range) []int {
 	var repeating []int
-	for i := current_range.start; i <= current_range.end; i++ {
+	for i := r.Start; i <= r.End; i++ {
 		as_string := fmt.Sprintf("%d", i)
 
 		firstHalf, secondHalf, err := split_in_half(as_string)
@@ -116,9 +105,9 @@ func find_repeating_in_range_1(current_range IdRange) []int {
 	return repeating
 }
 
-func find_repeating_in_range_2(current_range IdRange) []int {
+func find_repeating_in_range_2(r lib.Range) []int {
 	var repeating []int
-	for i := current_range.start; i <= current_range.end; i++ {
+	for i := r.Start; i <= r.End; i++ {
 		as_string := fmt.Sprintf("%d", i)
 
 		if is_only_repeating_patterns(as_string) {
@@ -128,10 +117,10 @@ func find_repeating_in_range_2(current_range IdRange) []int {
 	return repeating
 }
 
-func part1(ranges []IdRange) int {
+func part1(ranges []lib.Range) int {
 	var invalid_ids []int
-	for _, current_range := range ranges {
-		invalid_ids = append(invalid_ids, find_repeating_in_range_1(current_range)...)
+	for _, r := range ranges {
+		invalid_ids = append(invalid_ids, find_repeating_in_range_1(r)...)
 	}
 
 	sum := 0
@@ -141,10 +130,10 @@ func part1(ranges []IdRange) int {
 	return sum
 }
 
-func part2(ranges []IdRange) int {
+func part2(ranges []lib.Range) int {
 	var invalid_ids []int
-	for _, current_range := range ranges {
-		invalid_ids = append(invalid_ids, find_repeating_in_range_2(current_range)...)
+	for _, r := range ranges {
+		invalid_ids = append(invalid_ids, find_repeating_in_range_2(r)...)
 	}
 
 	sum := 0
