@@ -1,43 +1,9 @@
 package main
 
 import (
-	"bufio"
+	"aoc/lib"
 	"fmt"
-	"log"
-	"os"
-	"path/filepath"
-	"runtime"
 )
-
-func getInputPath(filename string) string {
-	_, currentFile, _, ok := runtime.Caller(0)
-	if !ok {
-		log.Fatal("Could not get current file path")
-	}
-	return filepath.Join(filepath.Dir(currentFile), filename)
-}
-
-func readAndParseInput(path string) [][]rune {
-	file, err := os.Open(path)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer file.Close()
-
-	var lines [][]rune
-
-	scanner := bufio.NewScanner(file)
-
-	for scanner.Scan() {
-		lines = append(lines, []rune(scanner.Text()))
-	}
-
-	if err := scanner.Err(); err != nil {
-		log.Fatal(err)
-	}
-
-	return lines
-}
 
 func matchesAt(lines [][]rune, i, j int, target rune) bool {
 	if i < 0 || i >= len(lines) {
@@ -81,14 +47,12 @@ func getRemovable(lines [][]rune) [][2]int {
 	return removable
 }
 
-func part1(lines [][]rune) {
+func part1(lines [][]rune) int {
 	removable := getRemovable(lines)
-
-	fmt.Println("Part 1 - Count of '@' with fewer than 4 adjacent '@':", len(removable))
-	fmt.Println("Test Expected: ", 13)
+	return len(removable)
 }
 
-func part2(lines [][]rune) {
+func part2(lines [][]rune) int {
 	var allRemoved [][2]int
 	newRemovable := getRemovable(lines)
 
@@ -103,17 +67,15 @@ func part2(lines [][]rune) {
 		newRemovable = getRemovable(lines)
 	}
 
-	fmt.Println("Part 2 - Count of '@' with fewer than 4 adjacent '@':", len(allRemoved))
-	fmt.Println("Test Expected: ", 43)
+	return len(allRemoved)
 }
 
 func main() {
-	inputFile := "test-input.txt"
-	if len(os.Args) > 1 && os.Args[1] == "real" {
-		inputFile = "input.txt"
-	}
+	input := lib.GetInputPath(lib.InputFile(), 1)
+	lines := lib.ReadRunes(input)
+	fmt.Println("Part 1:", part1(lines))
 
-	lines := readAndParseInput(getInputPath(inputFile))
-	part1(lines)
-	part2(lines)
+	// Re-read for part2 since part1 could mutate (though currently doesn't)
+	lines = lib.ReadRunes(input)
+	fmt.Println("Part 2:", part2(lines))
 }

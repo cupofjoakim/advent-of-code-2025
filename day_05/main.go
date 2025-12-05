@@ -1,43 +1,22 @@
 package main
 
 import (
-	"bufio"
+	"aoc/lib"
 	"fmt"
-	"log"
-	"os"
-	"path/filepath"
-	"runtime"
 	"sort"
 )
-
-func getInputPath(filename string) string {
-	_, currentFile, _, ok := runtime.Caller(0)
-	if !ok {
-		log.Fatal("Could not get current file path")
-	}
-	return filepath.Join(filepath.Dir(currentFile), filename)
-}
 
 type FreshRange struct {
 	start int
 	end   int
 }
 
-func readAndParseInput(path string) ([]FreshRange, []int) {
-	file, err := os.Open(path)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer file.Close()
-
+func parseInput(lines []string) ([]FreshRange, []int) {
 	var freshRanges []FreshRange
 	var ids []int
 	hasEncounteredEmptyLine := false
 
-	scanner := bufio.NewScanner(file)
-
-	for scanner.Scan() {
-		line := scanner.Text()
+	for _, line := range lines {
 		if line == "" {
 			hasEncounteredEmptyLine = true
 			continue
@@ -54,14 +33,10 @@ func readAndParseInput(path string) ([]FreshRange, []int) {
 		}
 	}
 
-	if err := scanner.Err(); err != nil {
-		log.Fatal(err)
-	}
-
 	return freshRanges, ids
 }
 
-func part1(freshRanges []FreshRange, ids []int) {
+func part1(freshRanges []FreshRange, ids []int) int {
 	var freshIds []int
 
 	for _, id := range ids {
@@ -72,10 +47,10 @@ func part1(freshRanges []FreshRange, ids []int) {
 			}
 		}
 	}
-	fmt.Println("__PART_1__ Count of Fresh IDs:", len(freshIds))
+	return len(freshIds)
 }
 
-func part2(freshRanges []FreshRange) {
+func part2(freshRanges []FreshRange) int {
 	// Sort ranges by start value
 	sorted := make([]FreshRange, len(freshRanges))
 	copy(sorted, freshRanges)
@@ -102,16 +77,13 @@ func part2(freshRanges []FreshRange) {
 	for _, fr := range merged {
 		count += fr.end - fr.start + 1
 	}
-	fmt.Println("__PART_2__ Count of possible fresh ids:", count)
+	return count
 }
 
 func main() {
-	inputFile := "test-input.txt"
-	if len(os.Args) > 1 && os.Args[1] == "real" {
-		inputFile = "input.txt"
-	}
-
-	freshRanges, ids := readAndParseInput(getInputPath(inputFile))
-	part1(freshRanges, ids)
-	part2(freshRanges)
+	input := lib.GetInputPath(lib.InputFile(), 1)
+	lines := lib.ReadLines(input)
+	freshRanges, ids := parseInput(lines)
+	fmt.Println("Part 1:", part1(freshRanges, ids))
+	fmt.Println("Part 2:", part2(freshRanges))
 }

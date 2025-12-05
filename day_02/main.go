@@ -1,23 +1,11 @@
 package main
 
 import (
-	"bufio"
+	"aoc/lib"
 	"errors"
 	"fmt"
-	"log"
-	"os"
-	"path/filepath"
-	"runtime"
 	"strings"
 )
-
-func getInputPath(filename string) string {
-	_, currentFile, _, ok := runtime.Caller(0)
-	if !ok {
-		log.Fatal("Could not get current file path")
-	}
-	return filepath.Join(filepath.Dir(currentFile), filename)
-}
 
 type IdRange struct {
 	start int
@@ -30,28 +18,15 @@ func new_range(line string) IdRange {
 	return IdRange{start: start, end: end}
 }
 
-func read_and_parse_input(path string) []IdRange {
-	file, err := os.Open(path)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer file.Close()
-
-	var instructions []IdRange
-
-	fileScanner := bufio.NewScanner(file)
-	fileScanner.Split(bufio.ScanLines)
-
-	for fileScanner.Scan() {
-		var raw_ranges = strings.Split(fileScanner.Text(), ",")
+func parseInput(lines []string) []IdRange {
+	var ranges []IdRange
+	for _, line := range lines {
+		var raw_ranges = strings.Split(line, ",")
 		for _, raw_range := range raw_ranges {
-			instructions = append(instructions, new_range(raw_range))
+			ranges = append(ranges, new_range(raw_range))
 		}
 	}
-
-	file.Close()
-
-	return instructions
+	return ranges
 }
 
 func split_in_half(s string) (string, string, error) {
@@ -138,7 +113,6 @@ func find_repeating_in_range_1(current_range IdRange) []int {
 			repeating = append(repeating, i)
 		}
 	}
-	fmt.Printf("Found %d repeating entries for range %d-%d: %v\n", len(repeating), current_range.start, current_range.end, repeating)
 	return repeating
 }
 
@@ -151,48 +125,40 @@ func find_repeating_in_range_2(current_range IdRange) []int {
 			repeating = append(repeating, i)
 		}
 	}
-	fmt.Printf("Found %d repeating entries for range %d-%d: %v\n", len(repeating), current_range.start, current_range.end, repeating)
 	return repeating
 }
 
-func part1(instructions []IdRange) {
+func part1(ranges []IdRange) int {
 	var invalid_ids []int
-	for _, current_range := range instructions {
+	for _, current_range := range ranges {
 		invalid_ids = append(invalid_ids, find_repeating_in_range_1(current_range)...)
 	}
-	fmt.Println("Invalid IDs with repeating substrings:", invalid_ids)
 
-	// sum up invalid IDs
 	sum := 0
 	for _, id := range invalid_ids {
 		sum += id
 	}
-	fmt.Println("__PART_1__ Sum of invalid IDs:", sum)
+	return sum
 }
 
-func part2(instructions []IdRange) {
+func part2(ranges []IdRange) int {
 	var invalid_ids []int
-	for _, current_range := range instructions {
+	for _, current_range := range ranges {
 		invalid_ids = append(invalid_ids, find_repeating_in_range_2(current_range)...)
 	}
-	fmt.Println("Invalid IDs with repeating substrings:", invalid_ids)
 
-	// sum up invalid IDs
 	sum := 0
 	for _, id := range invalid_ids {
 		sum += id
 	}
-	fmt.Println("__PART_2__ Sum of invalid IDs:", sum)
+	return sum
 }
 
 func main() {
-	inputFile := "test-input.txt"
-	if len(os.Args) > 1 && os.Args[1] == "real" {
-		inputFile = "input.txt"
-	}
+	input := lib.GetInputPath(lib.InputFile(), 1)
+	lines := lib.ReadLines(input)
+	ranges := parseInput(lines)
 
-	instructions := read_and_parse_input(getInputPath(inputFile))
-
-	part1(instructions)
-	part2(instructions)
+	fmt.Println("Part 1:", part1(ranges))
+	fmt.Println("Part 2:", part2(ranges))
 }

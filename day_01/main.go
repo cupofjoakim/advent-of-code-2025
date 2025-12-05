@@ -1,21 +1,9 @@
 package main
 
 import (
-	"bufio"
+	"aoc/lib"
 	"fmt"
-	"log"
-	"os"
-	"path/filepath"
-	"runtime"
 )
-
-func getInputPath(filename string) string {
-	_, currentFile, _, ok := runtime.Caller(0)
-	if !ok {
-		log.Fatal("Could not get current file path")
-	}
-	return filepath.Join(filepath.Dir(currentFile), filename)
-}
 
 const RANGE = 100
 const MIN_POS = 0
@@ -42,33 +30,19 @@ func new_instuction(line string) instruction {
 	return instruction{direction: dir, steps: steps}
 }
 
-func read_and_parse_input(path string) []instruction {
-	file, err := os.Open(path)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer file.Close()
-
+func parseInput(lines []string) []instruction {
 	var instructions []instruction
-
-	fileScanner := bufio.NewScanner(file)
-	fileScanner.Split(bufio.ScanLines)
-
-	for fileScanner.Scan() {
-		instructions = append(instructions, new_instuction(fileScanner.Text()))
+	for _, line := range lines {
+		instructions = append(instructions, new_instuction(line))
 	}
-
-	file.Close()
-
 	return instructions
 }
 
-func part1(instructions []instruction) {
+func part1(instructions []instruction) int {
 	times_at_zero := 0
 	position := 50
 
 	for _, inst := range instructions {
-		fmt.Printf("Current position: %d\n", position)
 		new_position := position + inst.steps*inst.direction
 
 		new_position_mod := new_position % RANGE
@@ -86,10 +60,10 @@ func part1(instructions []instruction) {
 		}
 	}
 
-	fmt.Printf("__Part 1__ Times at zero: %d\n", times_at_zero)
+	return times_at_zero
 }
 
-func part2(instructions []instruction) {
+func part2(instructions []instruction) int {
 	times_at_zero := 0
 	position := 50
 
@@ -114,19 +88,15 @@ func part2(instructions []instruction) {
 		if position == MIN_POS {
 			times_at_zero++
 		}
-		//		fmt.Println("The dial is rotated ", line, "and points at ", pos)
 	}
 
-	fmt.Printf("__Part 2__ Times at zero: %d\n", times_at_zero)
+	return times_at_zero
 }
 
 func main() {
-	inputFile := "test-input.txt"
-	if len(os.Args) > 1 && os.Args[1] == "real" {
-		inputFile = "input.txt"
-	}
-
-	instructions := read_and_parse_input(getInputPath(inputFile))
-	//part1(instructions)
-	part2(instructions)
+	input := lib.GetInputPath(lib.InputFile(), 1)
+	lines := lib.ReadLines(input)
+	instructions := parseInput(lines)
+	fmt.Println("Part 1:", part1(instructions))
+	fmt.Println("Part 2:", part2(instructions))
 }
