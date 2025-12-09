@@ -2,6 +2,7 @@ package lib
 
 import (
 	"bufio"
+	"fmt"
 	"log"
 	"os"
 	"path/filepath"
@@ -91,4 +92,26 @@ func ReadDigits(path string) [][]int {
 	}
 
 	return result
+}
+
+func ReadCoords(path string) []Coordinate {
+	file, err := os.Open(path)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer file.Close()
+
+	var coords []Coordinate
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		var x, y int
+		fmt.Sscanf(scanner.Text(), "%d,%d", &x, &y)
+		coords = append(coords, Coordinate{X: x, Y: y})
+	}
+
+	if err := scanner.Err(); err != nil {
+		log.Fatal(err)
+	}
+
+	return coords
 }

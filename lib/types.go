@@ -2,6 +2,29 @@ package lib
 
 import "fmt"
 
+type Coordinate struct {
+	X int
+	Y int
+}
+
+func (c Coordinate) DistanceTo(other Coordinate) int {
+	dx := c.X - other.X
+	dy := c.Y - other.Y
+	if dx < 0 {
+		dx = -dx
+	}
+	if dy < 0 {
+		dy = -dy
+	}
+	return dx + dy
+}
+
+type Pair struct {
+	A        Coordinate
+	B        Coordinate
+	Distance int
+}
+
 // Range represents an inclusive integer range [Start, End].
 type Range struct {
 	Start int
