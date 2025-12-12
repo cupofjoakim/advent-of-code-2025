@@ -27,6 +27,15 @@ func InputFile() string {
 	return "test-input.txt"
 }
 
+// ReadFile reads a file and returns its content as a string.
+func ReadFile(path string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return string(data)
+}
+
 // ReadLines reads a file and returns all lines as a string slice.
 func ReadLines(path string) []string {
 	file, err := os.Open(path)
