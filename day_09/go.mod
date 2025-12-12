@@ -1,3 +1,3 @@
 module aoc/day_09
 
-go 1.23.2
+go 1.25.5

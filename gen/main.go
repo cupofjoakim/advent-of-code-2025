@@ -107,7 +107,7 @@ func main() {
 	}
 
 	// Create go.mod
-	goModContent := fmt.Sprintf("module aoc/day_%02d\n\ngo 1.23.2\n", dayNum)
+	goModContent := fmt.Sprintf("module aoc/day_%02d\n\ngo 1.25.5\n", dayNum)
 	if err := os.WriteFile(filepath.Join(dayDir, "go.mod"), []byte(goModContent), 0644); err != nil {
 		fmt.Printf("Failed to create go.mod: %v\n", err)
 		os.Exit(1)
